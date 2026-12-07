@@ -90,3 +90,6 @@ next-env.d.ts
 
 # impeccable live-server session state (local token, never commit)
 .impeccable/live/
+
+# Local design assets (font archives etc.), kept out of the repo and the site
+design-assets/
