@@ -27,25 +27,6 @@
     --color-red: #c0391b;
     --color-deepred: #8c2812;
 
-    /*
-     * Glow-only pastel tokens, approved by Dev on 2026-11-01 for the /projects
-     * card hover. Not part of the brand palette: use them only via
-     * --glow-colors. Blush is the brand red, softened.
-     */
-    --glow-blush: #e8a598;
-    --glow-sand: #d9b98c;
-    --glow-sage: #a9bfa0;
-    --glow-sky: #9db7c9;
-    --glow-lilac: #b9a7c6;
-
-    /*
-     * Hover fill colours for /projects cards (CardGlow.tsx), in rotation: each
-     * hover picks one at random, never the same twice in a row. The shader lays
-     * them on at partial strength, so they read as soft washes on the light
-     * background. Add or remove entries here, nowhere else.
-     */
-    --glow-colors: var(--glow-blush), var(--glow-sand), var(--glow-sage), var(--glow-sky),
-      var(--glow-lilac);
 
     --background: 60 17% 98%; /* offwhite */
     --foreground: 60 6% 10%; /* ink */
@@ -87,20 +68,16 @@
      * it here and the bars, the page clearances, and the scroll trigger all
      * follow. Do not hardcode 64 or 96 anywhere else.
      *
-     * 64px below md (MobileNav bar) · 96px at md and up (desktop Nav) — the
-     * breakpoint matches Nav's `hidden md:flex` / MobileNav's `md:hidden`.
+     * 56px below md · 78px at md and up: the reference header (spasmdesign.in),
+     * measured.
      */
-    --nav-h: 64px;
+    --nav-h: 56px;
 
     /* Page side margin (spec 0002). The header, menu and every section align
        to it. Consumed as the `gutter` spacing token. */
     --gutter: 24px;
 
-    /* Left edge of the menu's content panel, and of the header's Menu button
-       that sits above it. The image panel to its left is exactly this wide.
-       Never narrower than 320px: the one-line "Creative Studio India" logo
-       (~250px with its padding) must always fit left of the Menu button, so
-       the button can hold this one position at every width from md up. */
+    /* Width of the footer's and intro poster's first column. */
     --menu-x: max(27vw, 320px);
 
     --sidebar: 60 17% 98%;
@@ -130,8 +107,7 @@
      in sync with Tailwind's `md` breakpoint. */
   @media (min-width: 768px) {
     :root {
-      /* 90px is the reference header, measured (spec 0002). */
-      --nav-h: 90px;
+      --nav-h: 78px;
       --gutter: 48px;
     }
   }
@@ -232,22 +208,6 @@
     }
   }
 
-  /* Cursor-following glow on project grid cards (after zha.com). ProjectGridCard
-     sets --glow-x / --glow-y on the glow element itself, not on the card, so
-     moving the pointer restyles one element rather than the card's children. */
-  .card-glow {
-    background: radial-gradient(
-      320px circle at var(--glow-x, 50%) var(--glow-y, 50%),
-      color-mix(in srgb, var(--color-red) 14%, transparent),
-      transparent 70%
-    );
-  }
-
-  /* CardGlow.tsx marks the grid area once its WebGL glow is running; the CSS
-     glow is only the fallback (reduced motion, touch, no WebGL). */
-  [data-glow="webgl"] .card-glow {
-    display: none;
-  }
 
   /*
    * Intro poster (IntroPoster.tsx). Hidden unless lib/intro.ts has set
@@ -271,9 +231,6 @@
     --intro-hold: 200ms;
     --intro-lift: 550ms;
   }
-  html[data-intro="full"] .intro-rule {
-    animation: intro-draw 700ms cubic-bezier(0.77, 0, 0.175, 1) 100ms both;
-  }
   html[data-intro="full"] .intro-line {
     animation: intro-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
   }
@@ -290,7 +247,6 @@
     html[data-intro="full"] {
       --intro-hold: 1200ms;
     }
-    html[data-intro="full"] .intro-rule,
     html[data-intro="full"] .intro-line {
       animation: intro-fade 300ms ease-out both;
     }
@@ -306,11 +262,6 @@
     to {
       opacity: 0;
       visibility: hidden;
-    }
-  }
-  @keyframes intro-draw {
-    from {
-      transform: scaleX(0);
     }
   }
   @keyframes intro-rise {

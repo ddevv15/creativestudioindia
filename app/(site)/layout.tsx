@@ -4,24 +4,13 @@ import Nav from "@/components/layout/Nav";
 import PageTransition from "@/components/layout/PageTransition";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import ScrollReveal from "@/components/ScrollReveal";
-import { getFeaturedProjects } from "@/lib/content";
 import { INTRO_SCRIPT } from "@/lib/intro";
-import type { FeatureImage } from "@/types";
 
-export default async function SiteLayout({
+export default function SiteLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // The menu's image panel and its Projects row (spec 0002).
-  const featured = await getFeaturedProjects();
-  const features: FeatureImage[] = featured.map((project) => ({
-    title: project.title,
-    href: `/projects/${project.slug}`,
-    location: project.location,
-    image: project.coverImage,
-  }));
-
   return (
     <>
       {/* Must run before the poster is parsed, so it paints in the right version. */}
@@ -34,7 +23,7 @@ export default async function SiteLayout({
       >
         Skip to content
       </a>
-      <Nav features={features} />
+      <Nav />
       {/*
         Everything the open menu covers. Nav marks this inert while the menu is
         open, so focus can't wander behind it. #top is the footer's "Back to

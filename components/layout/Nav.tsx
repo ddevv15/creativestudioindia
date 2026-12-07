@@ -3,53 +3,43 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { ScrollTrigger } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
-import { QUICK_LINKS, hasOverlayHero } from "@/constants/nav";
-import type { FeatureImage } from "@/types";
-import SanityImage from "@/components/SanityImage";
+import { NAV_ITEMS, hasOverlayHero } from "@/constants/nav";
 import MenuOverlay from "./MenuOverlay";
 
-/** Read at call time: `--nav-h` is responsive (64px → 90px at md). */
+/** Read at call time: `--nav-h` is responsive (56px → 78px at md). */
 function navHeight(): number {
   const value = getComputedStyle(document.documentElement).getPropertyValue("--nav-h");
-  return parseFloat(value) || 90;
+  return parseFloat(value) || 78;
+}
+
+function isCurrent(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 /**
- * One header for every breakpoint (spec 0002). It sits transparent with white
- * text over a full-bleed hero at scroll 0, hides while scrolling down, and
- * comes back solid on the way up. GSAP ScrollTrigger owns the scroll reading,
- * per AGENTS.md. The Menu button opens MenuOverlay.
+ * The header, after spasmdesign.in: the name on the left, the five pages in
+ * small caps on the right (the current one full strength, the rest at 80%).
+ * Below lg the links fold into a menu button that opens a drawer from the
+ * right (MenuOverlay).
+ *
+ * It sits transparent with white text over a full-bleed hero at scroll 0,
+ * hides while scrolling down, and comes back solid on the way up. GSAP
+ * ScrollTrigger owns the scroll reading, per AGENTS.md.
  */
-export default function Nav({ features }: { features: FeatureImage[] }) {
+export default function Nav() {
   const pathname = usePathname();
   const overlayRoute = hasOverlayHero(pathname);
 
   const [atTop, setAtTop] = useState(true);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
-  // Which featured project the menu's image panel shows. Advances on every
-  // open, so repeat visits to the menu don't feel static.
-  const [featureIndex, setFeatureIndex] = useState(0);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
-  // The image the menu will show next, fetched ahead of time so the wipe
-  // reveals a photograph rather than an empty panel. Only where the image
-  // panel exists (lg and up), and only once the page itself has settled.
-  const [preload, setPreload] = useState(false);
   useEffect(() => {
-    if (!window.matchMedia("(min-width: 1024px)").matches) return;
-    const timer = window.setTimeout(() => setPreload(true), 2000);
-    return () => window.clearTimeout(timer);
-  }, []);
-  const upcoming = features.length > 1 ? features[(featureIndex + 1) % features.length] : features[0];
-
-  useEffect(() => {
-    setOpen(false);
-    setHidden(false);
     setAtTop(window.scrollY < 8);
+    setHidden(false);
 
     const trigger = ScrollTrigger.create({
       start: 0,
@@ -66,7 +56,7 @@ export default function Nav({ features }: { features: FeatureImage[] }) {
   }, [pathname]);
 
   // While open: the page behind is inert and doesn't scroll, and Escape closes
-  // the menu and returns focus to the button that opened it.
+  // the drawer and returns focus to the button that opened it.
   useEffect(() => {
     if (!open) return;
 
@@ -89,15 +79,10 @@ export default function Nav({ features }: { features: FeatureImage[] }) {
     };
   }, [open]);
 
-  const toggle = () => {
-    if (!open && features.length > 1) {
-      setFeatureIndex((index) => (index + 1) % features.length);
-    }
-    setOpen((value) => !value);
-  };
+  // The drawer never outlives a navigation.
+  useEffect(() => setOpen(false), [pathname]);
 
   const close = () => setOpen(false);
-
   const transparent = !open && overlayRoute && atTop;
 
   return (
@@ -105,105 +90,73 @@ export default function Nav({ features }: { features: FeatureImage[] }) {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-[60] h-nav px-gutter font-sans transition-[transform,background-color,color] duration-300 ease-in-out",
-          transparent ? "text-offwhite" : "text-ink",
-          transparent || open ? "bg-transparent" : "bg-offwhite",
+          transparent ? "bg-transparent text-offwhite" : "bg-offwhite text-ink",
           hidden && !open && "-translate-y-full"
         )}
       >
-        <div className="relative flex h-full items-end pb-[18px] md:pb-[22px]">
+        <div className="flex h-full items-center justify-between gap-24">
           <Link
             href="/"
             onClick={close}
-            // pb = the rule bar's pb-[6px] + its 2px border, and the same 1.5 line
-            // height as the links, so logo, Menu and links share one baseline.
-            className="hit-area shrink-0 whitespace-nowrap pb-[8px] pr-16 text-[13px] font-medium uppercase leading-[1.5] tracking-[0.04em] md:text-[15px] md:tracking-[0.06em]"
+            className="hit-area whitespace-nowrap text-[18px] font-medium uppercase leading-none tracking-[0.02em] md:text-[24px]"
           >
             Creative Studio India
           </Link>
 
-          {/* The rule runs from the logo to the right gutter. */}
-          <div className="flex min-w-0 flex-1 items-end justify-end border-b-2 border-current pb-[6px]">
-            <motion.nav
-              aria-label="Quick links"
-              inert={open || undefined}
-              animate={
-                open
-                  ? { opacity: 0, transform: "translateX(10px)" }
-                  : { opacity: 1, transform: "translateX(0px)" }
-              }
-              transition={{ duration: 0.3, ease: [0, 0, 0.58, 1] }}
-              className="hidden items-center gap-24 text-[15px] md:flex"
-            >
-              {QUICK_LINKS.map((item) => (
+          <nav aria-label="Main" className="hidden items-center gap-[56px] lg:flex">
+            {NAV_ITEMS.map((item) => {
+              const current = isCurrent(pathname, item.href);
+              return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  aria-current={pathname.startsWith(item.href) ? "page" : undefined}
-                  className="hit-area transition-opacity duration-200 hover:opacity-60 aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+                  aria-current={current ? "page" : undefined}
+                  className={cn(
+                    "hit-area text-[14px] font-medium uppercase leading-[1.65] transition-opacity duration-200 hover:opacity-100",
+                    current ? "opacity-100" : "opacity-80"
+                  )}
                 >
                   {item.label}
                 </Link>
-              ))}
-            </motion.nav>
+              );
+            })}
+          </nav>
 
-            <button
-              ref={toggleRef}
-              type="button"
-              aria-expanded={open}
-              aria-controls="site-menu"
-              onClick={toggle}
-              className={cn(
-                "relative flex items-center gap-16 text-[15px] leading-[1.5] transition-transform duration-150 ease-out active:scale-[0.97]",
-                // The 44px tap target is an invisible pseudo-element, so it
-                // doesn't push the label off the shared baseline.
-                "before:absolute before:-inset-x-[8px] before:-inset-y-[12px] before:content-['']",
-                // Phones: at the right end of the rule, where the thumb is.
-                // From md: lifted out to sit on the menu panel's edge, as on the
-                // reference, in one place at every width so it's never mistaken
-                // for a fourth quick link. --menu-x has a 320px floor so it
-                // always clears the logo.
-                "md:absolute md:bottom-[30px] md:left-[calc(var(--menu-x)-var(--gutter)+10px)]"
-              )}
-            >
-              <span aria-hidden="true" className="relative block h-[8px] w-[30px]">
-                {/* Two lines close into one when open. */}
-                <span
-                  className={cn(
-                    "absolute inset-x-0 top-0 h-[1.5px] bg-current transition-transform duration-300 [transition-timing-function:cubic-bezier(0.77,0,0.175,1)]",
-                    open && "translate-y-[3.25px]"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "absolute inset-x-0 bottom-0 h-[1.5px] bg-current transition-transform duration-300 [transition-timing-function:cubic-bezier(0.77,0,0.175,1)]",
-                    open && "-translate-y-[3.25px]"
-                  )}
-                />
-              </span>
-              {open ? "Close" : "Menu"}
-            </button>
-          </div>
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-expanded={open}
+            aria-controls="site-menu"
+            aria-label={open ? "Close menu" : "Menu"}
+            onClick={() => setOpen((value) => !value)}
+            className="-mr-[13px] flex size-[44px] items-center justify-center lg:hidden"
+          >
+            {/* Three lines, the middle one shorter, fold into a cross. */}
+            <span aria-hidden="true" className="relative block h-[12px] w-[18px]">
+              <span
+                className={cn(
+                  "absolute right-0 top-0 h-[1.5px] w-full bg-current transition-transform duration-300",
+                  open && "translate-y-[5.25px] rotate-45"
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute right-0 top-[5.25px] h-[1.5px] w-[12px] bg-current transition-opacity duration-200",
+                  open && "opacity-0"
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute bottom-0 right-0 h-[1.5px] w-full bg-current transition-transform duration-300",
+                  open && "-translate-y-[5.25px] -rotate-45"
+                )}
+              />
+            </span>
+          </button>
         </div>
       </header>
 
-      {preload && upcoming && !open && (
-        // Same `sizes` as the panel, so the browser picks the same URL and the
-        // panel hits the cache. Images inside display:none still fetch.
-        <div aria-hidden="true" className="hidden">
-          <div className="relative">
-            <SanityImage source={upcoming.image} alt="" fill sizes="max(27vw, 320px)" loading="eager" fetchPriority="low" />
-          </div>
-        </div>
-      )}
-
-      <MenuOverlay
-        open={open}
-        onClose={close}
-        feature={features[featureIndex]}
-        projectLinks={features
-          .flatMap((feature) => (feature.href ? [{ label: feature.title, href: feature.href }] : []))
-          .slice(0, 4)}
-      />
+      <MenuOverlay open={open} onClose={close} />
     </>
   );
 }

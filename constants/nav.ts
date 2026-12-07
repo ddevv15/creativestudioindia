@@ -1,40 +1,12 @@
-import type { MenuItem, NavItem } from "@/types";
-import { SITE } from "@/constants/site";
+import type { NavItem } from "@/types";
 
-/** Every top-level page. Footer link column and the menu's primary links. */
+/** Every top-level page: the header, the menu drawer and the footer. */
 export const NAV_ITEMS: NavItem[] = [
   { label: "Projects", href: "/projects" },
   { label: "Studio", href: "/about" },
   { label: "Services", href: "/services" },
   { label: "Sketches", href: "/sketches" },
   { label: "Contact", href: "/contact" },
-];
-
-/** The short list on the header's right. They hide while the menu is open. */
-export const QUICK_LINKS: NavItem[] = [
-  { label: "Projects", href: "/projects" },
-  { label: "Studio", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
-
-/**
- * Menu rows: a primary link, then muted secondary links (spec 0002). The
- * Projects row's secondaries are featured project titles, filled in at runtime
- * from Sanity by MenuOverlay, so they aren't listed here.
- */
-export const MENU_ITEMS: MenuItem[] = [
-  { label: "Projects", href: "/projects" },
-  { label: "Studio", href: "/about" },
-  { label: "Services", href: "/services" },
-  { label: "Sketches", href: "/sketches" },
-  {
-    label: "Contact",
-    href: "/contact",
-    sub: [
-      { label: "WhatsApp", href: `https://wa.me/${SITE.whatsappNumber}` },
-      { label: "Email", href: `mailto:${SITE.email}` },
-    ],
-  },
 ];
 
 /**
