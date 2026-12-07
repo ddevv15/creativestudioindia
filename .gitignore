@@ -87,3 +87,6 @@ next-env.d.ts
 /.agents/
 /.claude/
 .env*
+
+# impeccable live-server session state (local token, never commit)
+.impeccable/live/

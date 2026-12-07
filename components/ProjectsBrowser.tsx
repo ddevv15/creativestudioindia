@@ -64,13 +64,18 @@ export default function ProjectsBrowser({ projects }: { projects: ProjectGridIte
   );
 
   // Each option's count respects the other dropdown's selection, so a number
-  // always says what you'd get by ticking it.
-  const typeOptions: FilterOption[] = PROJECT_CATEGORIES.filter((c) => c.value !== "all").map((c) => ({
+  // always says what you'd get by ticking it. A category or status no project
+  // uses at all is left out: an option that can never match is a dead end.
+  const typeOptions: FilterOption[] = PROJECT_CATEGORIES.filter(
+    (c) => c.value !== "all" && projects.some((p) => p.category === c.value)
+  ).map((c) => ({
     value: c.value,
     label: c.label,
     count: projects.filter((p) => p.category === c.value && matches(p, [], statuses)).length,
   }));
-  const statusOptions: FilterOption[] = (Object.keys(STATUS_LABELS) as ProjectStatus[]).map((value) => ({
+  const statusOptions: FilterOption[] = (Object.keys(STATUS_LABELS) as ProjectStatus[])
+    .filter((value) => projects.some((p) => p.status === value))
+    .map((value) => ({
     value,
     label: STATUS_LABELS[value],
     count: projects.filter((p) => p.status === value && matches(p, types, [])).length,
@@ -170,7 +175,7 @@ export default function ProjectsBrowser({ projects }: { projects: ProjectGridIte
             <button
               type="button"
               onClick={clearAll}
-              className="mt-16 text-[13px] underline decoration-1 underline-offset-4 hover:text-stone"
+              className="hit-area mt-16 text-[13px] underline decoration-1 underline-offset-4 hover:text-stone"
             >
               Clear all filters
             </button>

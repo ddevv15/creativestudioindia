@@ -20,7 +20,7 @@ const projectFields = `
   "slug": slug.current,
   headline,
   category,
-  coverImage,
+  coverImage{..., "aspectRatio": asset->metadata.dimensions.aspectRatio},
   gallery[]{..., "aspectRatio": asset->metadata.dimensions.aspectRatio},
   description,
   location,

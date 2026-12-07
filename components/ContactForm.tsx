@@ -21,7 +21,7 @@ const LABEL = "text-[12px] uppercase tracking-[0.04em] text-ink";
 const FIELD =
   "mt-8 h-[44px] rounded-none border-0 border-b border-ink/25 bg-transparent px-0 text-[15px] text-ink shadow-none transition-colors placeholder:text-stone focus-visible:border-ink focus-visible:ring-0";
 const LINK =
-  "underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone";
+  "hit-area underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone";
 
 /** The channels, inline, for the moments the form itself can't deliver. */
 function DirectLinks() {

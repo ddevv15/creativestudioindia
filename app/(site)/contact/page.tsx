@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
 });
 
 const LINK =
-  "underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone";
+  "hit-area underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone";
 
 /**
  * Contact, form first (direction in .impeccable/surfaces): the enquiry form in

@@ -8,7 +8,7 @@ import { SITE } from "@/constants/site";
 import { bannerProject } from "@/lib/banner";
 import { getAllProjects } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import { serviceProjects, widestGalleryImage } from "@/lib/serviceProjects";
+import { serviceProjects, wideImage, widestGalleryImage } from "@/lib/serviceProjects";
 import { cn } from "@/lib/utils";
 import type { GalleryImage, Project } from "@/types/sanity";
 
@@ -76,7 +76,7 @@ export default async function ServicesPage() {
       <section data-nav-overlay className="relative h-[62svh] min-h-[420px] overflow-hidden bg-charcoal">
         {banner && (
           <SanityImage
-            source={banner.coverImage}
+            source={wideImage(banner)}
             alt=""
             fill
             sizes="100vw"
@@ -140,7 +140,7 @@ export default async function ServicesPage() {
                       />
                     </Link>
                     <figcaption className="caption-mono mt-8">
-                      {pair.title}
+                      <span className="uppercase">{pair.title}</span>
                       {pair.wide.caption && `, ${pair.wide.caption.toLowerCase()}`}, {pair.label}
                     </figcaption>
                   </figure>

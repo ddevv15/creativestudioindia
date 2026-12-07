@@ -48,6 +48,10 @@ export default function FilterDropdown({
     };
   }, [open]);
 
+  // The button names what is selected, so the choice is visible without
+  // reopening the list: "Typology: Residential", or "+1" for each extra.
+  const selectedLabels = options.filter((option) => selected.includes(option.value)).map((option) => option.label);
+
   const toggle = (value: string) =>
     onChange(
       selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value]
@@ -66,9 +70,16 @@ export default function FilterDropdown({
           open || selected.length > 0 ? "border-ink text-ink" : "border-ink/25 text-ink hover:border-ink/60"
         )}
       >
-        <span>
+        <span className="min-w-0 truncate">
           {label}
-          {selected.length > 0 && <span className="ml-8 font-mono text-stone">{selected.length}</span>}
+          {selectedLabels.length > 0 && (
+            <>
+              : {selectedLabels[0]}
+              {selectedLabels.length > 1 && (
+                <span className="ml-8 font-mono text-stone">+{selectedLabels.length - 1}</span>
+              )}
+            </>
+          )}
         </span>
         <ChevronDown
           aria-hidden="true"
@@ -97,7 +108,7 @@ export default function FilterDropdown({
             <label
               key={option.value}
               className={cn(
-                "flex min-h-[40px] cursor-pointer items-center justify-between gap-16 px-16 text-[12px] uppercase tracking-[0.04em] transition-colors duration-150",
+                "flex min-h-[44px] cursor-pointer items-center justify-between gap-16 px-16 text-[12px] uppercase tracking-[0.04em] transition-colors duration-150",
                 disabled ? "cursor-default text-ink/30" : "text-ink hover:bg-linen"
               )}
             >

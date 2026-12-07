@@ -80,6 +80,8 @@ export type Project = ProjectCardData & {
   /** Sanity system field — absent on demo data, drives sitemap lastModified. */
   _updatedAt?: string;
   headline: string;
+  /** The cover with its width / height (projected in queries.ts). */
+  coverImage: SanityImageObject & { aspectRatio?: number };
   gallery: GalleryImage[];
   description?: PortableTextBlock[];
   /** Google Maps link for the site. Stored, not yet rendered anywhere. */

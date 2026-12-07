@@ -27,3 +27,18 @@ export function widestGalleryImage(project: Project): GalleryImage | undefined {
     .filter((image) => assetRef(image) !== coverRef)
     .sort((a, b) => (b.aspectRatio ?? 0) - (a.aspectRatio ?? 0))[0];
 }
+
+/**
+ * The photograph for a wide frame (full-bleed banners, the hero slider, the
+ * homepage feature row). The cover, unless the gallery holds a clearly wider
+ * one: a near-square cover cropped to a banner loses most of the building.
+ */
+export function wideImage(project: Project): SanityImageObject {
+  const cover = project.coverImage;
+  const widest = (project.gallery ?? []).reduce<GalleryImage | undefined>(
+    (best, image) => ((image.aspectRatio ?? 0) > (best?.aspectRatio ?? 0) ? image : best),
+    undefined
+  );
+  // 0.15 of headroom keeps the studio's chosen cover when it is nearly as wide.
+  return widest && (widest.aspectRatio ?? 0) > (cover.aspectRatio ?? 0) + 0.15 ? widest : cover;
+}

@@ -172,7 +172,7 @@ export default function HeroSlider({ slides }: { slides: FeatureImage[] }) {
               <p className="font-mono text-[12px] leading-[1.3] text-offwhite/85">{current.location}</p>
             )}
             {current.href ? (
-              <Link href={current.href} className="mt-4 block text-[20px] uppercase leading-[1.25] md:text-[24px]">
+              <Link href={current.href} className="hit-area mt-4 block text-[20px] uppercase leading-[1.25] md:text-[24px]">
                 {current.title}
               </Link>
             ) : (
@@ -191,7 +191,7 @@ export default function HeroSlider({ slides }: { slides: FeatureImage[] }) {
               Prev
             </button>
 
-            <div className="flex items-center gap-[6px]">
+            <div className="flex items-center">
               {slides.map((slide, index) => (
                 <button
                   key={`${slide.title}-progress-${index}`}
@@ -199,7 +199,7 @@ export default function HeroSlider({ slides }: { slides: FeatureImage[] }) {
                   aria-label={`Show ${slide.title}`}
                   aria-current={index === active ? "true" : undefined}
                   onClick={() => setActive(index)}
-                  className="py-[21px]"
+                  className="px-[4px] py-[21px]"
                 >
                   <span className="relative block h-[2px] w-[36px] overflow-hidden bg-offwhite/35 md:w-[44px]">
                     {index < active && <span className="absolute inset-0 bg-offwhite" />}

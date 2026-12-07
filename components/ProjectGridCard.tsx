@@ -8,7 +8,7 @@ import { CATEGORY_LABELS, STATUS_LABELS } from "@/constants/categories";
 import { cn } from "@/lib/utils";
 import type { ProjectGridItem } from "@/types/sanity";
 
-const PILL = "rounded-full border border-ink/25 px-8 py-[3px] text-[11px] uppercase tracking-[0.04em] text-ink";
+const PILL = "rounded-full border border-ink/25 px-8 py-[3px] text-[12px] uppercase tracking-[0.04em] text-ink";
 
 /**
  * A cell in the /projects grid (after zha.com): image, title with an arrow
@@ -80,7 +80,7 @@ export default function ProjectGridCard({
       </div>
 
       <div className={cn("relative mt-16 flex items-start justify-between gap-16", wideMd && "md:mt-0", wideMd && !wideLg && "lg:mt-16", wideLg && "lg:mt-0")}>
-        <h2 className={cn("leading-[1.25] text-ink", large ? "text-[20px] lg:text-[24px]" : "text-[16px]")}>
+        <h2 className={cn("uppercase leading-[1.25] text-ink", large ? "text-[20px] lg:text-[24px]" : "text-[16px]")}>
           {project.title}
         </h2>
         <ArrowRight
@@ -92,7 +92,7 @@ export default function ProjectGridCard({
       </div>
 
       {project.headline && (
-        <p className={cn("relative mt-8 text-[14px] leading-[1.45] text-stone", large ? "line-clamp-3 max-w-[56ch]" : "line-clamp-2")}>
+        <p className={cn("relative mt-8 text-[15px] leading-[1.5] text-stone", large ? "line-clamp-3 max-w-[56ch]" : "line-clamp-2")}>
           {project.headline}
         </p>
       )}

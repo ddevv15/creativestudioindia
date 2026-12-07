@@ -48,7 +48,7 @@ export default function SketchCard({ sketch, onImageClick, priority = false }: S
           // does not exist in this project.
           <Link
             href={`/projects/${sketch.relatedProject.slug}`}
-            className="mt-8 inline-block font-sans text-[12px] text-red underline-offset-4 hover:underline"
+            className="hit-area mt-8 inline-block font-sans text-[12px] text-red underline-offset-4 hover:underline"
           >
             See the built project →
           </Link>

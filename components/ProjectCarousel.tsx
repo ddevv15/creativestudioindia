@@ -109,7 +109,7 @@ export default function ProjectCarousel({ images, title }: { images: GalleryImag
                 type="button"
                 onClick={() => go(-1)}
                 disabled={active === 0}
-                className="min-h-[44px] transition-[opacity,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-30"
+                className="hit-area min-h-[44px] transition-[opacity,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-30"
               >
                 Prev
               </button>
@@ -117,7 +117,7 @@ export default function ProjectCarousel({ images, title }: { images: GalleryImag
                 type="button"
                 onClick={() => go(1)}
                 disabled={active === count - 1}
-                className="min-h-[44px] transition-[opacity,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-30"
+                className="hit-area min-h-[44px] transition-[opacity,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-30"
               >
                 Next
               </button>
