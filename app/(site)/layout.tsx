@@ -1,8 +1,11 @@
 import Footer from "@/components/layout/Footer";
+import IntroPoster from "@/components/layout/IntroPoster";
 import Nav from "@/components/layout/Nav";
+import PageTransition from "@/components/layout/PageTransition";
 import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import ScrollReveal from "@/components/ScrollReveal";
 import { getFeaturedProjects } from "@/lib/content";
+import { INTRO_SCRIPT } from "@/lib/intro";
 import type { FeatureImage } from "@/types";
 
 export default async function SiteLayout({
@@ -21,6 +24,9 @@ export default async function SiteLayout({
 
   return (
     <>
+      {/* Must run before the poster is parsed, so it paints in the right version. */}
+      <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      <IntroPoster />
       {/* First focusable element on every page: jumps keyboard users past the header. */}
       <a
         href="#main"
@@ -43,6 +49,7 @@ export default async function SiteLayout({
         <WhatsAppButton />
       </div>
       <ScrollReveal />
+      <PageTransition />
     </>
   );
 }

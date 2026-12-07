@@ -249,6 +249,99 @@
     display: none;
   }
 
+  /*
+   * Intro poster (IntroPoster.tsx). Hidden unless lib/intro.ts has set
+   * data-intro on <html>, so with no JS it never covers the page. The poster's
+   * own animation is the lift; its delay is the hold, which the skip handler
+   * jumps past. Keep the full sequence's numbers in step with the component's
+   * comment.
+   */
+  .intro-poster {
+    display: none;
+  }
+  html[data-intro] .intro-poster {
+    display: flex;
+    animation: intro-lift var(--intro-lift) cubic-bezier(0.77, 0, 0.175, 1) var(--intro-hold) forwards;
+  }
+  html[data-intro="full"] {
+    --intro-hold: 1600ms;
+    --intro-lift: 700ms;
+  }
+  html[data-intro="short"] {
+    --intro-hold: 200ms;
+    --intro-lift: 550ms;
+  }
+  html[data-intro="full"] .intro-rule {
+    animation: intro-draw 700ms cubic-bezier(0.77, 0, 0.175, 1) 100ms both;
+  }
+  html[data-intro="full"] .intro-line {
+    animation: intro-rise 800ms cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
+  }
+  html[data-intro="full"] .intro-note {
+    animation: intro-fade 500ms ease-out var(--d) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html[data-intro] .intro-poster {
+      animation-name: intro-fade-out;
+      animation-timing-function: ease;
+      --intro-lift: 300ms;
+    }
+    html[data-intro="full"] {
+      --intro-hold: 1200ms;
+    }
+    html[data-intro="full"] .intro-rule,
+    html[data-intro="full"] .intro-line {
+      animation: intro-fade 300ms ease-out both;
+    }
+  }
+
+  @keyframes intro-lift {
+    to {
+      transform: translateY(-100%);
+      visibility: hidden;
+    }
+  }
+  @keyframes intro-fade-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes intro-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes intro-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+  @keyframes intro-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* loading.tsx: a highlight drawn along the banner's foot while it waits. */
+  .loading-rule {
+    animation: loading-rule 1400ms cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  }
+  @keyframes loading-rule {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loading-rule {
+      display: none;
+    }
+  }
+
   .display-headline {
     font-family: var(--font-display);
     font-weight: 500;
