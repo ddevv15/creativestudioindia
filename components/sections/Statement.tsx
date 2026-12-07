@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { NavItem } from "@/types";
 
 const LINK =
-  "underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone";
+  "hit-area underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone";
 
 /**
  * Two-column statement (spec 0002): a headline in the left half, body copy in

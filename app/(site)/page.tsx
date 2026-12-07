@@ -8,6 +8,7 @@ import { SITE } from "@/constants/site";
 import { getAllProjects, getAllSketches, getSiteSettings } from "@/lib/content";
 import { localBusinessSchema, pageMetadata } from "@/lib/seo";
 import type { FeatureImage } from "@/types";
+import { wideImage } from "@/lib/serviceProjects";
 
 export const metadata = pageMetadata({
   title: "Creative Studio India | Architecture & 3D Visualization, Ahmedabad",
@@ -35,7 +36,7 @@ export default async function HomePage() {
       title: project.title,
       href: `/projects/${project.slug}`,
       location: project.location,
-      image: project.coverImage,
+      image: wideImage(project),
     }));
   if (slides.length === 0 && siteSettings.heroMedia) {
     slides.push({ title: SITE.name, location: "Ahmedabad, India", image: siteSettings.heroMedia });

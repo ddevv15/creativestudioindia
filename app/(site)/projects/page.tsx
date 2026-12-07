@@ -5,6 +5,7 @@ import { bannerProject } from "@/lib/banner";
 import { getAllProjects } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
 import type { ProjectGridItem } from "@/types/sanity";
+import { wideImage } from "@/lib/serviceProjects";
 
 export const metadata = pageMetadata({
   title: "Projects | Creative Studio India",
@@ -41,7 +42,7 @@ export default async function ProjectsPage() {
       <section data-nav-overlay className="relative h-[62svh] min-h-[420px] overflow-hidden bg-charcoal">
         {banner && (
           <SanityImage
-            source={banner.coverImage}
+            source={wideImage(banner)}
             alt=""
             fill
             sizes="100vw"

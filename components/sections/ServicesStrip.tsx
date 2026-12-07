@@ -40,7 +40,7 @@ export default function ServicesStrip({ projects }: { projects: Project[] }) {
         </h2>
         <Link
           href="/services"
-          className="col-span-12 text-[15px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone md:col-span-3 md:col-start-7"
+          className="hit-area col-span-12 text-[15px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone md:col-span-3 md:col-start-7"
         >
           All services →
         </Link>

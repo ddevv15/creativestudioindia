@@ -132,14 +132,23 @@ const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
  * `data-glow="webgl"`, which hides each card's CSS fallback glow.
  */
 export default function CardGlow({ containerRef }: { containerRef: React.RefObject<HTMLElement | null> }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    const host = hostRef.current;
+    if (!container || !host) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+    // A fresh canvas every run. Cleanup loses the WebGL context, and a canvas
+    // hands back that same dead context forever after, so reusing one (Strict
+    // Mode's second effect run, a remount) left the first visit with no fill.
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.className =
+      "pointer-events-none absolute left-0 top-0 opacity-0 transition-opacity duration-300";
+    host.appendChild(canvas);
 
     let renderer: Renderer;
     try {
@@ -152,6 +161,7 @@ export default function CardGlow({ containerRef }: { containerRef: React.RefObje
         dpr: Math.min(window.devicePixelRatio || 1, 1),
       });
     } catch {
+      canvas.remove();
       return; // no WebGL: the CSS glow stays in charge
     }
     const gl = renderer.gl;
@@ -283,14 +293,10 @@ export default function CardGlow({ containerRef }: { containerRef: React.RefObje
       observer.disconnect();
       container.removeAttribute("data-glow");
       gl.getExtension("WEBGL_lose_context")?.loseContext();
+      canvas.remove();
     };
   }, [containerRef]);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute left-0 top-0 z-0 opacity-0 transition-opacity duration-300"
-    />
-  );
+  // The canvas's anchor at the wrapper's top-left; the effect owns the canvas.
+  return <div ref={hostRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-0" />;
 }

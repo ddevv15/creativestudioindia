@@ -20,12 +20,13 @@ import { urlFor } from "@/lib/sanity/image";
 import { galleryImageSchema } from "@/lib/seo";
 import { toPlainText, truncate } from "@/lib/utils";
 import type { GalleryImage } from "@/types/sanity";
+import { wideImage } from "@/lib/serviceProjects";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-const LINK = "underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone";
+const LINK = "hit-area underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone";
 
 export async function generateStaticParams() {
   return getAllProjectSlugs();
@@ -193,7 +194,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       {/* Cover: the photograph alone. The words start in the panel below. */}
       <section data-nav-overlay className="relative h-[92svh] min-h-[480px] w-full bg-charcoal">
         <SanityImage
-          source={project.coverImage}
+          source={wideImage(project)}
           alt={project.title}
           fill
           sizes="100vw"
@@ -326,7 +327,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             <p className="caption-mono">Next project</p>
             <div className="mt-48 flex flex-wrap items-end justify-between gap-16">
               <h2 className="text-[28px] uppercase leading-[1.15] tracking-[0.01em] text-ink md:text-[32px]">
-                <Link href={`/projects/${next.slug}`}>{next.title}</Link>
+                <Link href={`/projects/${next.slug}`} className="hit-area">{next.title}</Link>
               </h2>
               <Link href={`/projects/${next.slug}`} className={`text-[13px] ${LINK}`}>
                 Explore project →

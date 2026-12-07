@@ -42,7 +42,7 @@ export default function StudioBlock({
         )}
         <Link
           href="/about"
-          className="mt-32 inline-block text-[15px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone"
+          className="hit-area mt-32 inline-block text-[15px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone"
         >
           Meet the studio →
         </Link>

@@ -50,7 +50,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorantGaramond.variable} ${dmSans.variable} ${dmMono.variable}`}>
+    // suppressHydrationWarning: lib/intro.ts sets data-intro on <html> before
+    // React hydrates. It covers this one element's attributes only.
+    <html
+      lang="en"
+      className={`${cormorantGaramond.variable} ${dmSans.variable} ${dmMono.variable}`}
+      suppressHydrationWarning
+    >
       {/* Extensions like Grammarly stamp attributes onto <body> before React
           hydrates. This silences only that mismatch, on this one element. */}
       <body className="bg-offwhite text-ink" suppressHydrationWarning>

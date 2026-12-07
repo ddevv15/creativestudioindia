@@ -1,6 +1,6 @@
 # Creative Studio India website: what we need from you
 
-Last updated: 2 November 2026
+Last updated: 18 November 2026
 
 This is everything we still need to finish the new website. Each item says what
 we need and where it appears on the site. Tick items off as they're answered.
@@ -43,6 +43,9 @@ These are things the site currently says that may not be true.
   | Address | 1306 Times Square I, Thaltej, Ahmedabad 380059 | CG Road, Navrangpura, Ahmedabad 380009 |
   | Phone | +91 78784 56764 | +91 98250 12345 |
   | Email | mail@creativestudioindia.com | studio@creativestudioindia.com |
+
+  The map on the Contact page and the "Directions" link use whichever address
+  you confirm.
 
 - [ ] **1.5 Before launch: WhatsApp.** The green WhatsApp button on every page
   opens a chat with **+91 78784 56764**. Is that the right number? Is it a
@@ -123,6 +126,9 @@ Sixteen projects are on the site now. Every project is missing the items in
   to show, even simplified ones? A drawing beside a photograph is one of the
   strongest things on an architecture site. The "Drawings" column in your
   project list is empty for every project.
+  Until drawings arrive, the "CAD & Documentation" service on the homepage and
+  Services page borrows another project's photographs, which is a stand-in, not
+  an example of that work.
 
 - [ ] **2.10 Photo credits.** Who took the photographs? Are the renders by the
   studio? Should we credit a photographer by name?
@@ -137,7 +143,15 @@ Sixteen projects are on the site now. Every project is missing the items in
   capitals ("ANANTA ARENA", "TIMES SQUARE 2"), but "The Retreat at Pipan" uses
   normal capitals. Which do you prefer? Normal capitals ("Ananta Arena") read
   better in captions and sentences; the site can still show them in capitals
-  where the design calls for it.
+  where the design calls for it. *(For now the site shows every project name in
+  capitals, so the mix doesn't show.)*
+- [ ] **2.14 Project types.** On the Projects page, visitors can filter by
+  type. Today "Residential" (apartment buildings), "Private Residences" and
+  "Weekend Villas" each hold just one project, so a developer filtering for
+  housing sees one result. Shyam Heights and Hari Om Sapphire also include
+  homes but are filed under other types. Would you like fewer, broader types,
+  for example Housing / Villas / Commercial / Institutional? And should any
+  projects move to a different type?
 
 ---
 

@@ -16,6 +16,7 @@ import { bannerProject } from "@/lib/banner";
 import { pageMetadata } from "@/lib/seo";
 import type { SanityImageObject } from "@sanity/image-url";
 import type { NowType } from "@/types/sanity";
+import { wideImage } from "@/lib/serviceProjects";
 
 export const metadata = pageMetadata({
   title: "Studio | Creative Studio India",
@@ -88,7 +89,7 @@ export default async function AboutPage() {
       <section data-nav-overlay className="relative h-[62svh] min-h-[420px] overflow-hidden bg-charcoal">
         {banner && (
           <SanityImage
-            source={banner.coverImage}
+            source={wideImage(banner)}
             alt=""
             fill
             sizes="100vw"
@@ -177,7 +178,7 @@ export default async function AboutPage() {
                             className="object-cover"
                           />
                         </div>
-                        <figcaption className="caption-mono mt-8">{image.caption}</figcaption>
+                        <figcaption className="caption-mono mt-8 uppercase">{image.caption}</figcaption>
                       </figure>
                     )}
                   </li>

@@ -4,6 +4,7 @@ import { CATEGORY_LABELS, STATUS_LABELS } from "@/constants/categories";
 import { SKETCHES_ARE_SAMPLES } from "@/constants/site";
 import { cn } from "@/lib/utils";
 import type { GalleryImage, Project, Sketch } from "@/types/sanity";
+import { assetRef, wideImage } from "@/lib/serviceProjects";
 
 /*
  * The homepage's editorial feed (spec 0002): rows of a 12-column mosaic, broken
@@ -91,7 +92,7 @@ function ProjectTile({ project }: { project: Project }) {
         )}
       </div>
       <p className="caption-mono mt-16">{metaLine(project)}</p>
-      <h3 className="mt-4 text-[15px] font-medium leading-[1.35] text-ink">{project.title}</h3>
+      <h3 className="mt-4 text-[15px] font-medium uppercase leading-[1.35] text-ink">{project.title}</h3>
     </Link>
   );
 }
@@ -110,9 +111,9 @@ function DetailTile({ project, image }: { project: Project; image: GalleryImage 
           className="object-cover transition-transform duration-700 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)]:group-hover:scale-[1.03]"
         />
       </div>
-      <p className="caption-mono mt-16">{project.title}</p>
+      <p className="caption-mono mt-16 uppercase">{project.title}</p>
       {image.caption && (
-        <p className="mt-4 text-[14px] leading-[1.35] text-ink">{image.caption}</p>
+        <p className="mt-4 text-[15px] leading-[1.35] text-ink">{image.caption}</p>
       )}
     </Link>
   );
@@ -126,7 +127,7 @@ function NoteTile({ project }: { project: Project }) {
       <p className="mt-16 text-[20px] leading-[1.3] text-ink md:text-[22px]">{project.headline}</p>
       <Link
         href={`/projects/${project.slug}`}
-        className="mt-16 inline-block text-[14px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone"
+        className="hit-area mt-16 inline-block text-[14px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone"
       >
         {project.title} →
       </Link>
@@ -164,7 +165,9 @@ function SketchTile({ sketch }: { sketch: Sketch }) {
 }
 
 function FeatureRow({ project }: { project: Project }) {
-  const companions = project.gallery.slice(0, 2);
+  const main = wideImage(project);
+  // The two narrow frames are other photographs, never the wide one again.
+  const companions = project.gallery.filter((image) => assetRef(image) !== assetRef(main)).slice(0, 2);
   const specs = [
     { label: "Type", value: CATEGORY_LABELS[project.category] },
     { label: "Status", value: project.status ? STATUS_LABELS[project.status] : undefined },
@@ -176,7 +179,7 @@ function FeatureRow({ project }: { project: Project }) {
     <section data-reveal className="mt-64 lg:mt-96">
       <div className="grid grid-cols-12 items-end gap-x-[10px]">
         <h2 className="col-span-12 text-[24px] uppercase leading-[1.2] tracking-[0.01em] text-ink md:col-span-9 md:text-[32px]">
-          <Link href={`/projects/${project.slug}`}>{project.title}</Link>
+          <Link href={`/projects/${project.slug}`} className="hit-area">{project.title}</Link>
         </h2>
         <p className="caption-mono col-span-12 mt-8 md:col-span-3 md:col-start-10 md:mt-0">
           {project.year && <span className="block">{project.year}</span>}
@@ -191,7 +194,7 @@ function FeatureRow({ project }: { project: Project }) {
       >
         <div className="relative col-span-12 aspect-[3/2] overflow-hidden bg-linen md:col-span-8 md:aspect-[16/6]">
           <SanityImage
-            source={project.coverImage}
+            source={main}
             // Cropped on the CDN so the studio's hotspot decides what stays in
             // the wide frame, rather than a blind centre crop.
             ratio={8 / 3}
@@ -230,7 +233,7 @@ function FeatureRow({ project }: { project: Project }) {
           </dl>
           <Link
             href={`/projects/${project.slug}`}
-            className="mt-16 inline-block text-[14px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone"
+            className="hit-area mt-16 inline-block text-[14px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone"
           >
             View project →
           </Link>
@@ -314,7 +317,7 @@ export default function HomeFeed({ projects, sketches }: { projects: Project[]; 
         <p className="caption-mono col-span-6">Projects</p>
         <Link
           href="/projects"
-          className="col-span-6 w-fit text-[15px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone"
+          className="hit-area col-span-6 w-fit text-[15px] underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-stone"
         >
           All {projects.length} projects →
         </Link>
