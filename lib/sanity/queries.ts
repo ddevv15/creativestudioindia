@@ -20,8 +20,8 @@ const projectFields = `
   "slug": slug.current,
   headline,
   category,
-  coverImage{..., "aspectRatio": asset->metadata.dimensions.aspectRatio},
-  gallery[]{..., "aspectRatio": asset->metadata.dimensions.aspectRatio},
+  coverImage{..., "aspectRatio": asset->metadata.dimensions.aspectRatio, "lqip": asset->metadata.lqip},
+  gallery[]{..., "aspectRatio": asset->metadata.dimensions.aspectRatio, "lqip": asset->metadata.lqip},
   description,
   location,
   year,
@@ -42,7 +42,7 @@ const projectCardFields = `
   title,
   "slug": slug.current,
   category,
-  coverImage,
+  coverImage{..., "aspectRatio": asset->metadata.dimensions.aspectRatio, "lqip": asset->metadata.lqip},
   year,
   location
 `;
@@ -83,7 +83,7 @@ export const getAllTeamMembers = `
     _id,
     name,
     role,
-    photo,
+    photo{..., "lqip": asset->metadata.lqip},
     department,
     bio,
     order
@@ -94,7 +94,7 @@ export const getAllSketches = `
   *[_type == "sketch"] | order(coalesce(order, 999999) asc) {
     _id,
     title,
-    image,
+    image{..., "lqip": asset->metadata.lqip},
     year,
     relatedProject->{
       "slug": slug.current
@@ -109,7 +109,7 @@ export const getAllNowItems = `
     type,
     date,
     body,
-    image,
+    image{..., "lqip": asset->metadata.lqip},
     relatedProject->{
       "slug": slug.current
     }

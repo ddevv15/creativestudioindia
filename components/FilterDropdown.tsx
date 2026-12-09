@@ -4,13 +4,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type FilterOption = { value: string; label: string; count: number };
+export type FilterOption = { value: string; label: string };
 
 /**
  * A multi-select checklist behind a button (projects page, after zha.com).
- * Within one dropdown the choices widen the result (OR); ProjectsBrowser ANDs
- * the dropdowns together. Options with no matching project are disabled rather
- * than hidden, so the list never reshuffles under the cursor.
+ * Ticking more choices widens the result (OR).
  *
  * Closes on Escape (focus returns to the button) and on any press outside.
  */
@@ -103,26 +101,18 @@ export default function FilterDropdown({
       >
         {options.map((option) => {
           const checked = selected.includes(option.value);
-          const disabled = option.count === 0 && !checked;
           return (
             <label
               key={option.value}
-              className={cn(
-                "flex min-h-[44px] cursor-pointer items-center justify-between gap-16 px-16 text-[12px] uppercase tracking-[0.04em] transition-colors duration-150",
-                disabled ? "cursor-default text-ink/30" : "text-ink hover:bg-linen"
-              )}
+              className="flex min-h-[44px] cursor-pointer items-center justify-between gap-16 px-16 text-[12px] uppercase tracking-[0.04em] text-ink transition-colors duration-150 hover:bg-linen"
             >
               <input
                 type="checkbox"
                 checked={checked}
-                disabled={disabled}
                 onChange={() => toggle(option.value)}
                 className="peer sr-only"
               />
-              <span className="peer-focus-visible:underline">
-                {option.label}
-                <span className="ml-8 font-mono text-stone">{option.count}</span>
-              </span>
+              <span className="peer-focus-visible:underline">{option.label}</span>
               <Check
                 aria-hidden="true"
                 size={14}

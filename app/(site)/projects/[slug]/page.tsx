@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PortableText } from "@portabletext/react";
@@ -9,12 +8,10 @@ import ProjectCarousel from "@/components/ProjectCarousel";
 import ImageScrim from "@/components/ImageScrim";
 import SanityImage from "@/components/SanityImage";
 import { CATEGORY_LABELS, STATUS_LABELS } from "@/constants/categories";
-import { SITE } from "@/constants/site";
 import {
   getAllProjects,
   getAllProjectSlugs,
   getProjectBySlug,
-  getSiteSettings,
 } from "@/lib/content";
 import { urlFor } from "@/lib/sanity/image";
 import { galleryImageSchema } from "@/lib/seo";
@@ -131,11 +128,7 @@ function Prose({ value, className }: { value: PortableTextBlock[]; className: st
  */
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const [project, allProjects, siteSettings] = await Promise.all([
-    getProjectBySlug(slug),
-    getAllProjects(),
-    getSiteSettings(),
-  ]);
+  const [project, allProjects] = await Promise.all([getProjectBySlug(slug), getAllProjects()]);
 
   if (!project) notFound();
 
@@ -279,46 +272,6 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       )}
 
       <ProjectCarousel images={carousel} title={project.title} />
-
-      {/* Contact strip */}
-      <section data-reveal className="px-gutter pb-64 lg:pb-96">
-        <div className="grid grid-cols-12 items-start gap-x-[10px] gap-y-24 border-t border-ink/20 pt-16 text-[13px]">
-          <h2 className="col-span-12 text-[15px] text-ink md:col-span-3">Contact</h2>
-
-          <div className="col-span-12 flex gap-16 md:col-span-4">
-            {siteSettings.principalPhoto?.asset?.url && (
-              <div className="relative h-[64px] w-[52px] shrink-0 overflow-hidden bg-linen">
-                <Image
-                  src={siteSettings.principalPhoto.asset.url}
-                  alt="Jignesh Patel"
-                  fill
-                  sizes="52px"
-                  className="object-cover grayscale"
-                />
-              </div>
-            )}
-            <div>
-              <p className="text-ink">Jignesh Patel</p>
-              <p className="text-stone">Principal designer</p>
-              <a href={`mailto:${SITE.email}`} className={`mt-8 inline-block ${LINK}`}>
-                {SITE.email}
-              </a>
-            </div>
-          </div>
-
-          {/* Nothing interactive at the far right: the fixed WhatsApp button
-              sits over that corner as the strip scrolls past. */}
-          <div className="col-span-12 flex flex-col items-start gap-4 md:col-span-4">
-            <p className="text-stone">Studio, Ahmedabad</p>
-            <a href={`tel:${SITE.phone}`} className={LINK}>
-              {SITE.phone}
-            </a>
-            <Link href="/contact" className={`mt-8 ${LINK}`}>
-              Start a project →
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* Next project */}
       {next && (

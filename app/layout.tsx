@@ -14,7 +14,8 @@ const cormorantGaramond = Cormorant_Garamond({
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  // 300: the location line on /projects cards.
+  weight: ["300", "400", "500", "600"],
   variable: "--font-sans",
   display: "swap",
 });

@@ -1,107 +1,80 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
-import CardGlow from "@/components/CardGlow";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import FilterDropdown, { type FilterOption } from "@/components/FilterDropdown";
 import ProjectGridCard from "@/components/ProjectGridCard";
-import { PROJECT_CATEGORIES, STATUS_LABELS } from "@/constants/categories";
-import { cn } from "@/lib/utils";
-import type { ProjectGridItem, ProjectStatus } from "@/types/sanity";
+import { PROJECT_CATEGORIES } from "@/constants/categories";
+import type { ProjectGridItem } from "@/types/sanity";
 
 /*
- * The /projects browser, after zha.com/projects: multi-select filter dropdowns,
- * "Clear all" and a live count, then a ruled grid built from blocks of six.
- * One large card (2×2) sits beside four small ones, and the large card swaps
- * sides every block. Below lg the grid steps down to two columns, then one.
+ * The /projects browser: the Typology filter, "Clear all" and a live count,
+ * then a masonry of covers after spasmdesign.in. Every cover keeps its own
+ * proportions, so the columns run to different lengths; 24px between cards.
+ * Three columns from lg, two from md, one below.
  *
- * Framer owns the grid's motion end to end (one engine, per AGENTS.md): the
- * whole grid swaps on a filter change and the cards stagger in.
+ * Framer owns the grid's motion (one engine, per AGENTS.md): it fades out and
+ * back in on a filter change.
  */
 
-const BLOCK = 6;
-
-/** Within a filter, any ticked value matches (OR); across filters, all must (AND). */
-/**
- * How far the last card stretches so the grid never ends on a lone card.
- * md is a plain two-column grid: an odd count lets the last card span both.
- * lg packs blocks of six (one 2x2 card + five singles) into four columns:
- * the last card spans whatever its row has left. Large cards are left alone.
- */
-function lastRowFill(count: number, index: number): { md: boolean; lg: number } {
-  if (index !== count - 1) return { md: false, lg: 1 };
-  const md = count % 2 === 1;
-  if (index % BLOCK === 0) return { md, lg: 1 };
-  const cells = count + 3 * Math.ceil(count / BLOCK);
-  const used = cells % 4;
-  return { md, lg: used === 0 ? 1 : 5 - used };
+/** Any ticked typology matches (OR); none ticked shows every project. */
+function matches(project: ProjectGridItem, typeFilter: string[]) {
+  return typeFilter.length === 0 || typeFilter.includes(project.category);
 }
 
-function matches(project: ProjectGridItem, typeFilter: string[], statusFilter: string[]) {
+/**
+ * Deal the projects into `count` columns, each to whichever column is shortest
+ * so far, so the columns end close together and reading order stays row by
+ * row. Heights come from the covers' aspect ratios, so the server lays the
+ * grid out exactly as the browser will, without measuring anything.
+ */
+function toColumns(projects: ProjectGridItem[], count: number): ProjectGridItem[][] {
+  const columns: ProjectGridItem[][] = Array.from({ length: count }, () => []);
+  const heights = new Array<number>(count).fill(0);
+  for (const project of projects) {
+    const shortest = heights.indexOf(Math.min(...heights));
+    columns[shortest].push(project);
+    heights[shortest] += 1 / (project.coverImage.aspectRatio ?? 3 / 2);
+  }
+  return columns;
+}
+
+function Masonry({ projects, count, className }: { projects: ProjectGridItem[]; count: number; className: string }) {
   return (
-    (typeFilter.length === 0 || typeFilter.includes(project.category)) &&
-    (statusFilter.length === 0 || (project.status !== undefined && statusFilter.includes(project.status)))
+    <div className={className}>
+      {toColumns(projects, count).map((column, index) => (
+        <div key={index} className="flex min-w-0 flex-1 flex-col gap-24">
+          {column.map((project) => (
+            <ProjectGridCard key={project._id} project={project} />
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
-
-const gridVariants: Variants = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.2, staggerChildren: 0.04 } },
-  exit: { opacity: 0, transition: { duration: 0.15 } },
-};
 
 export default function ProjectsBrowser({ projects }: { projects: ProjectGridItem[] }) {
-  const reduce = useReducedMotion();
   const [types, setTypes] = useState<string[]>([]);
-  const [statuses, setStatuses] = useState<string[]>([]);
-  // The glow canvas lives beside the grid, not in it, so it survives the
-  // grid being swapped out on a filter change.
-  const glowAreaRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(
-    () => projects.filter((project) => matches(project, types, statuses)),
-    [projects, types, statuses]
+    () => projects.filter((project) => matches(project, types)),
+    [projects, types]
   );
 
-  // Each option's count respects the other dropdown's selection, so a number
-  // always says what you'd get by ticking it. A category or status no project
-  // uses at all is left out: an option that can never match is a dead end.
+  // A category no project uses is left out: an option that can never match
+  // is a dead end.
   const typeOptions: FilterOption[] = PROJECT_CATEGORIES.filter(
     (c) => c.value !== "all" && projects.some((p) => p.category === c.value)
-  ).map((c) => ({
-    value: c.value,
-    label: c.label,
-    count: projects.filter((p) => p.category === c.value && matches(p, [], statuses)).length,
-  }));
-  const statusOptions: FilterOption[] = (Object.keys(STATUS_LABELS) as ProjectStatus[])
-    .filter((value) => projects.some((p) => p.status === value))
-    .map((value) => ({
-    value,
-    label: STATUS_LABELS[value],
-    count: projects.filter((p) => p.status === value && matches(p, types, [])).length,
-  }));
+  ).map((c) => ({ value: c.value, label: c.label }));
 
-  const hasFilters = types.length > 0 || statuses.length > 0;
-  const clearAll = () => {
-    setTypes([]);
-    setStatuses([]);
-  };
-
-  const cardVariants: Variants = {
-    initial: reduce ? { opacity: 0 } : { opacity: 0, transform: "translateY(12px)" },
-    animate: {
-      opacity: 1,
-      transform: "translateY(0px)",
-      transition: { duration: 0.35, ease: [0.23, 1, 0.32, 1] },
-    },
-  };
+  const hasFilters = types.length > 0;
+  const clearAll = () => setTypes([]);
 
   return (
     <>
       <div className="px-gutter pb-32 pt-32">
         <div className="grid grid-cols-1 gap-[10px] sm:grid-cols-2 lg:grid-cols-4">
           <FilterDropdown label="Typology" options={typeOptions} selected={types} onChange={setTypes} />
-          <FilterDropdown label="Construction status" options={statusOptions} selected={statuses} onChange={setStatuses} />
         </div>
 
         <div className="mt-16 flex items-center gap-24 text-[12px] uppercase tracking-[0.04em]">
@@ -120,54 +93,23 @@ export default function ProjectsBrowser({ projects }: { projects: ProjectGridIte
       </div>
 
       <section aria-label="Projects" className="px-gutter pb-96">
-        <div ref={glowAreaRef} className="relative">
-          <CardGlow containerRef={glowAreaRef} />
-          <AnimatePresence mode="wait" initial={false}>
-            {filtered.length > 0 && (
-              <motion.div
-                key={`${types.join(",")}|${statuses.join(",")}`}
-                variants={gridVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                // Rules come from each cell's right and bottom border plus the
-                // grid's top and left, so a short last row leaves blank space, not
-                // grey filler.
-                className="relative z-[1] grid grid-cols-1 border-l border-t border-ink/15 md:grid-cols-2 lg:grid-flow-dense lg:grid-cols-4"
-              >
-                {filtered.map((project, index) => {
-                  const large = index % BLOCK === 0;
-                  const flipped = Math.floor(index / BLOCK) % 2 === 1;
-                  const fill = lastRowFill(filtered.length, index);
-                  return (
-                    <motion.div
-                      key={project._id}
-                      data-glow-cell
-                      variants={cardVariants}
-                      className={cn(
-                        "border-b border-r border-ink/15",
-                        large && "lg:col-span-2 lg:row-span-2",
-                        large && flipped && "lg:col-start-3",
-                        fill.md && "md:col-span-2",
-                        fill.lg === 2 && "lg:col-span-2",
-                        fill.lg === 3 && "lg:col-span-3",
-                        fill.lg === 4 && "lg:col-span-4"
-            )}
-                  >
-                    <ProjectGridCard
-                      project={project}
-                      large={large}
-                      wideMd={fill.md}
-                      wideLg={fill.lg >= 3}
-                      priority={index === 0}
-                    />
-                  </motion.div>
-                );
-              })}
+        <AnimatePresence mode="wait" initial={false}>
+          {filtered.length > 0 && (
+            <motion.div
+              key={types.join(",")}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1, transition: { duration: 0.25 } }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            >
+              {/* One layout per breakpoint, worked out on the server; CSS shows
+                  the one that fits. The hidden ones are display:none, so
+                  they're out of the tab order and their lazy images never load. */}
+              <Masonry projects={filtered} count={1} className="flex flex-col gap-24 md:hidden" />
+              <Masonry projects={filtered} count={2} className="hidden gap-24 md:flex lg:hidden" />
+              <Masonry projects={filtered} count={3} className="hidden gap-24 lg:flex" />
             </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+          )}
+        </AnimatePresence>
 
         {filtered.length === 0 && (
           <div className="border border-ink/15 px-24 py-64 text-center">
@@ -177,7 +119,7 @@ export default function ProjectsBrowser({ projects }: { projects: ProjectGridIte
               onClick={clearAll}
               className="hit-area mt-16 text-[13px] underline decoration-1 underline-offset-4 hover:text-stone"
             >
-              Clear all filters
+              Clear all
             </button>
           </div>
         )}

@@ -6,10 +6,17 @@ import { urlFor } from "@/lib/sanity/image";
 
 /**
  * Widest image ever requested. next/image asks for up to 3840px for a
- * full-bleed frame on a 2x screen. That costs several times the bytes and
- * decode time of 2560px for no difference anyone can see in a photograph.
+ * full-bleed frame on a 2x screen. Measured on Sanity's CDN, a full-bleed photo
+ * is ~410 KB at 1920px against ~970 KB at 2560px; the difference in a
+ * photograph is hard to see, the difference in load time is not.
  */
-const MAX_WIDTH = 2560;
+const MAX_WIDTH = 1920;
+
+/** Sanity's tiny base64 preview, when the GROQ projected one onto the image. */
+function lqipOf(source: SanityImageSource): string | undefined {
+  if (typeof source !== "object" || source === null || !("lqip" in source)) return undefined;
+  return typeof source.lqip === "string" ? source.lqip : undefined;
+}
 
 type SanityImageProps = Omit<ImageProps, "src" | "loader"> & {
   source: SanityImageSource;
@@ -31,5 +38,10 @@ export default function SanityImage({ source, ratio, alt, ...props }: SanityImag
     return image.url();
   };
 
-  return <Image {...props} alt={alt} loader={loader} src={urlFor(source).width(1200).url()} />;
+  // The blurred preview fills the frame at once, so a slow photo never shows
+  // as an empty box. Callers can still pass their own placeholder.
+  const lqip = lqipOf(source);
+  const blur = lqip && !props.placeholder ? { placeholder: "blur" as const, blurDataURL: lqip } : {};
+
+  return <Image {...blur} {...props} alt={alt} loader={loader} src={urlFor(source).width(1200).url()} />;
 }

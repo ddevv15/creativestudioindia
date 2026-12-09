@@ -67,10 +67,8 @@ export default function IntroPoster() {
       aria-hidden="true"
       className="intro-poster fixed inset-0 z-[90] flex-col bg-offwhite px-gutter text-ink"
     >
-      {/* Sits exactly on the header's rule, which takes over as the sheet lifts. */}
-      <div className="flex h-nav shrink-0 items-end pb-[18px] md:pb-[22px]">
-        <div className="intro-rule h-[2px] w-full origin-left bg-ink" />
-      </div>
+      {/* Keeps the poster's text below where the header sits. */}
+      <div className="h-nav shrink-0" />
 
       <div className="intro-note mt-16 grid gap-4 font-mono text-[12px] leading-[1.3] tracking-[0.01em] text-stone [--d:450ms] md:grid-cols-[calc(var(--menu-x)+10px-var(--gutter))_1fr]">
         <p>Ahmedabad, India</p>

@@ -96,8 +96,8 @@ app/
 
 components/
   layout/
-    Nav.tsx                      — Header for every breakpoint: transparent on image heroes at scroll 0, hides on scroll down, Menu button (spec 0002)
-    MenuOverlay.tsx              — Full-screen menu: image panel + link rows, Framer Motion choreography (spec 0002)
+    Nav.tsx                      — Header: wordmark left, inline uppercase links (md+), Menu button on phones; transparent on image heroes at scroll 0, hides on scroll down
+    MenuOverlay.tsx              — Phone menu: half-width right drawer of ruled NAV_ITEMS links over a scrim, Framer Motion slide
     Footer.tsx                   — Light footer with links, address, social (spec 0002)
     WhatsAppButton.tsx           — Fixed floating WhatsApp CTA (bottom-right)
 
@@ -108,10 +108,9 @@ components/
     StudioBlock.tsx              — Principal photo + bio (homepage)
     ServicesStrip.tsx            — Three services in a row (homepage); copy in constants/services.ts
 
-  ProjectsBrowser.tsx            — /projects: filter dropdowns + bento grid of ProjectGridCards
+  ProjectsBrowser.tsx            — /projects: Typology dropdown + masonry (1/2/3 columns, laid out shortest-column-first from cover aspect ratios)
   FilterDropdown.tsx             — Multi-select checklist dropdown (projects page filters)
-  ProjectGridCard.tsx            — /projects grid cell: image, title + arrow, excerpt, pill tags, CSS glow fallback
-  CardGlow.tsx                   — WebGL (ogl) fluid glow behind the hovered /projects card; one shared canvas
+  ProjectGridCard.tsx            — /projects grid cell at the cover's own ratio: greyscale → colour + 1.02 zoom on hover, place + title over a bottom gradient
   TeamCard.tsx                   — 4:5 greyscale portrait, colour on hover
   SketchCard.tsx                 — Sketch image with caption
   SketchesGallery.tsx            — /sketches masonry grid with Lightbox
@@ -178,13 +177,13 @@ For any UI task:
 > **2026-11-01: editorial redesign in progress.** Dev replaced the layout and motion language with the henninglarsen.com reference. `docs/specs/0002-editorial-redesign.md` records the measured values and overrides the color mode, nav, mobile nav and footer decisions below wherever they conflict. Palette and fonts still apply; DM Mono was added for captions.
 
 - **Color mode**: Light body with dark hero and dark footer. Body sections alternate between white (#FAFAF8) and linen (#F1EFE8). Never full dark body. *(Superseded by spec 0002: light footer; full-bleed image heroes.)*
-- **Palette**: Ink #1A1A17 · Charcoal #2C2C2A · Stone #5F5E5A · Linen #F1EFE8 · Off-white #FAFAF8 · Red #C0391B · Deep Red #8C2812. Glow-only pastels (`--glow-blush/sand/sage/sky/lilac` in globals.css, approved 2026-11-01) exist solely for the /projects card hover via `--glow-colors`; never use them elsewhere.
+- **Palette**: Ink #1A1A17 · Charcoal #2C2C2A · Stone #5F5E5A · Linen #F1EFE8 · Off-white #FAFAF8 · Red #C0391B · Deep Red #8C2812.
 - **Typography**: Cormorant Garamond for display headlines at 40px and above only. DM Sans for all other text (H2, body, labels, captions, UI).
-- **Nav behavior**: Transparent with white text on hero. Transitions to solid #1A1A17 background when scrolled past the hero. Handled by GSAP ScrollTrigger. *(Superseded by spec 0002: transparent only at scroll 0 on image heroes, hides on scroll down, returns solid off-white on scroll up; Menu button opens a full-screen menu overlay on every breakpoint.)*
-- **Buttons**: border-radius: 0 on all buttons and form inputs (sharp corners = architectural feel). Pills (border-radius: 9999px) only for category filter tags on the projects page.
-- **Project card ratio**: aspect-ratio: 3/2 on all project cards.
+- **Nav behavior**: Transparent with white text on hero. Transitions to solid #1A1A17 background when scrolled past the hero. Handled by GSAP ScrollTrigger. *(Superseded by spec 0002: transparent only at scroll 0 on image heroes, hides on scroll down, returns solid off-white on scroll up. Since 2026-12-08: links sit inline in the header from md up; only phones get the Menu button.)*
+- **Buttons**: border-radius: 0 on all buttons and form inputs (sharp corners = architectural feel). No pills (the /projects card tags were removed 2026-12-08).
+- **Project card ratio**: aspect-ratio: 3/2 on project cards, except the /projects masonry, where each card keeps its cover's own ratio (3/2 only as fallback).
 - **Section labels**: "01 / About" pattern — monospaced number + slash + label, 11px, uppercase, tracked. Always appears above section headlines. *(Superseded on redesigned pages by spec 0002: a plain `.caption-mono` label, no number.)*
-- **Mobile nav**: Hamburger icon (top-right) → full-screen dark (#1A1A17) overlay with large links and generous touch targets (min 44px height). *(Superseded by spec 0002: the same light menu overlay as desktop, without the image panel; 44px targets still required.)*
+- **Mobile nav**: Hamburger icon (top-right) → full-screen dark (#1A1A17) overlay with large links and generous touch targets (min 44px height). *(Superseded 2026-12-08: a light half-width drawer from the right, opened by a "Menu" text button; 44px targets still required.)*
 - **WhatsApp button**: Fixed, bottom-right, always visible. Links to wa.me with the studio phone number. Because it covers that corner as content scrolls under it, never put interactive controls (buttons, CTAs) at the far bottom-right edge of a section; start them at the halfway column instead.
 
 ---
@@ -206,13 +205,12 @@ Do not use inline styles unless a value cannot be expressed in Tailwind (e.g., G
 GSAP ScrollTrigger owns all scroll-driven animations:
 - NOT the homepage hero slider (`components/sections/HeroSlider.tsx`), which uses CSS transitions and pointer events
 - Section entrance animations: `[data-reveal]` elements, triggered by `components/ScrollReveal.tsx` (ScrollTrigger.batch), opacity-only CSS transition (spec 0002)
-- Project card stagger on the projects page on load and after filter change
-- Nav background transition (transparent → #1A1A17 with a subtle border-bottom)
+- Nav show/hide on scroll and the transparent-at-top state (`components/layout/Nav.tsx`)
 
 Framer Motion owns:
-- The menu overlay open/close choreography (`components/layout/MenuOverlay.tsx`)
+- The phone menu drawer slide and scrim (`components/layout/MenuOverlay.tsx`)
+- The /projects grid fade when the Typology filter changes
 - Page route transitions
-- Project filter tab active state animation (layout animation on the active indicator)
 - Team card colour reveal on hover
 
 Never apply both GSAP and Framer Motion to the same element.
