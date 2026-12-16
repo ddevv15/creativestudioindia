@@ -7,7 +7,6 @@ const STATIC_ROUTES: { path: string; priority: number }[] = [
   { path: "/projects", priority: 0.6 },
   { path: "/about", priority: 0.6 },
   { path: "/services", priority: 0.6 },
-  { path: "/sketches", priority: 0.6 },
   { path: "/contact", priority: 0.6 },
 ];
 

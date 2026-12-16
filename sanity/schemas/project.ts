@@ -121,6 +121,13 @@ export const project = defineType({
       type: "string",
     }),
     defineField({
+      name: "team",
+      title: "Team",
+      type: "array",
+      of: [defineArrayMember({ type: "string" })],
+      description: "The people credited on this project, one name per entry, in the order they should appear.",
+    }),
+    defineField({
       name: "status",
       title: "Status",
       type: "string",

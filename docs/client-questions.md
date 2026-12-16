@@ -55,6 +55,11 @@ These are things the site currently says that may not be true.
   to your Instagram and LinkedIn pages. They currently point to the Instagram
   and LinkedIn home pages.
 
+- [ ] **1.7 Before launch: Your logo.** The top of every page will show the
+  studio's logo instead of the name in text. Please send the logo file, ideally
+  as an SVG (or a PNG at least 600px wide with a transparent background), plus a
+  white version if you have one, for use over photographs.
+
 ---
 
 ## 2. The projects on the site
@@ -152,6 +157,13 @@ Sixteen projects are on the site now. Every project is missing the items in
   homes but are filed under other types. Would you like fewer, broader types,
   for example Housing / Villas / Commercial / Institutional? And should any
   projects move to a different type?
+  *(No longer needed: the type filter has been removed from the Projects
+  page. Types still show on each project page.)*
+
+- [ ] **2.15 The team on each project.** Each project page can now list the
+  people who worked on it, under "Team". For each project, please send the
+  names to credit, in the order you'd like them shown. Nothing shows until a
+  project has names.
 
 ---
 
@@ -183,7 +195,8 @@ Sixteen projects are on the site now. Every project is missing the items in
 
 ## 4. Sketches
 
-- [ ] **4.1 Before launch: Real sketches.** The Sketches page and the homepage
+- [ ] **4.1 Before launch: Real sketches.** *(No longer needed: the
+  Sketches section has been removed from the site.)* The Sketches page and the homepage
   currently show 12 sample drawings, made from four images repeated, with
   made-up titles. Hand sketches are meant to be the studio's signature, so we'd
   love 10–20 real ones:
@@ -225,6 +238,12 @@ Sixteen projects are on the site now. Every project is missing the items in
   shows his photo large, and the one we have is a small cut-out on a white
   background, so it looks soft. Please send the original photo file (at least
   1400px wide), or a new portrait taken in natural light.
+
+- [ ] **5.7 Before launch: The studio's vision.** The homepage has a new
+  "Vision" section directly below the slideshow. Please write two to four
+  sentences, in your own words, on what the studio believes and works towards.
+  The section stays hidden until the text is entered in the Studio (Site
+  Settings → Vision).
 
 ---
 

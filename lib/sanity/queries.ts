@@ -26,6 +26,7 @@ const projectFields = `
   location,
   year,
   area,
+  team,
   status,
   featured,
   order,
@@ -90,18 +91,6 @@ export const getAllTeamMembers = `
   }
 `;
 
-export const getAllSketches = `
-  *[_type == "sketch"] | order(coalesce(order, 999999) asc) {
-    _id,
-    title,
-    image{..., "lqip": asset->metadata.lqip},
-    year,
-    relatedProject->{
-      "slug": slug.current
-    }
-  }
-`;
-
 export const getAllNowItems = `
   *[_type == "now"] | order(date desc) {
     _id,
@@ -144,6 +133,7 @@ export const getSiteSettings = `
       "lqip": asset->metadata.lqip,
       "projectTitle": *[_type == "project" && (coverImage.asset._ref == ^.asset._ref || ^.asset._ref in gallery[].asset._ref)][0].title
     },
+    vision,
     principalBio,
     principalPhoto{
       asset->{

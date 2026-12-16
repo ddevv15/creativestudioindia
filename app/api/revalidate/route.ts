@@ -45,8 +45,7 @@ export async function POST(request: NextRequest) {
       }
       break;
     case "sketch":
-      revalidatePath("/sketches");
-      revalidatePath("/");
+      revalidatePath("/services");
       revalidatePath("/about");
       break;
     case "now":
