@@ -5,7 +5,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Projects", href: "/projects" },
   { label: "Studio", href: "/about" },
   { label: "Services", href: "/services" },
-  { label: "Sketches", href: "/sketches" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -22,7 +21,6 @@ const OVERLAY_HERO_ROUTES: RegExp[] = [
   /^\/projects$/, // banner with the page title
   /^\/about$/, // Studio: banner with the page title
   /^\/services$/, // banner with the page title
-  /^\/sketches$/, // charcoal hero
   /^\/projects\/[^/]+$/, // project detail: full-viewport cover image
 ];
 

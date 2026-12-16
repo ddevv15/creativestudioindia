@@ -5,9 +5,10 @@ import ServicesStrip from "@/components/sections/ServicesStrip";
 import Statement from "@/components/sections/Statement";
 import StudioBlock from "@/components/sections/StudioBlock";
 import { SITE } from "@/constants/site";
-import { getAllProjects, getAllSketches, getSiteSettings } from "@/lib/content";
+import { getAllProjects, getSiteSettings } from "@/lib/content";
 import { localBusinessSchema, pageMetadata } from "@/lib/seo";
 import type { FeatureImage } from "@/types";
+import type { Project } from "@/types/sanity";
 import { wideImage } from "@/lib/serviceProjects";
 
 export const metadata = pageMetadata({
@@ -16,12 +17,17 @@ export const metadata = pageMetadata({
     "Ahmedabad-based architecture and planning studio led by principal designer Jignesh Patel — 35 years and 700+ projects across residential, commercial, institutional, and mixed-use design.",
 });
 
+function toImage(project: Project): FeatureImage {
+  return {
+    title: project.title,
+    href: `/projects/${project.slug}`,
+    location: project.location,
+    image: wideImage(project),
+  };
+}
+
 export default async function HomePage() {
-  const [siteSettings, projects, sketches] = await Promise.all([
-    getSiteSettings(),
-    getAllProjects(),
-    getAllSketches(),
-  ]);
+  const [siteSettings, projects] = await Promise.all([getSiteSettings(), getAllProjects()]);
 
   // Featured projects lead the slider. With none flagged, the first few by
   // order stand in. With no projects at all, the studio's hero image does.
@@ -32,15 +38,16 @@ export default async function HomePage() {
   if (firstBuilt > 0) featured.unshift(...featured.splice(firstBuilt, 1));
   const slides: FeatureImage[] = (featured.length > 0 ? featured : projects)
     .slice(0, 5)
-    .map((project) => ({
-      title: project.title,
-      href: `/projects/${project.slug}`,
-      location: project.location,
-      image: wideImage(project),
-    }));
+    .map(toImage);
   if (slides.length === 0 && siteSettings.heroMedia) {
     slides.push({ title: SITE.name, location: "Ahmedabad, India", image: siteSettings.heroMedia });
   }
+
+  // The showcase frames its text with eight projects, featured ones first.
+  const showcase = [...projects]
+    .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false))
+    .slice(0, 8)
+    .map(toImage);
 
   return (
     <>
@@ -48,6 +55,10 @@ export default async function HomePage() {
 
       <h1 className="sr-only">{SITE.name}: architecture and planning, Ahmedabad</h1>
       <HeroSlider slides={slides} />
+
+      {/* The studio's vision, in its own words from Site Settings. Hidden until
+          the client writes it (docs/client-questions.md). */}
+      {siteSettings.vision?.trim() && <Statement heading="Vision" body={siteSettings.vision.trim()} />}
 
       <Statement
         heading="Every building here begins as a sketch."
@@ -59,7 +70,7 @@ export default async function HomePage() {
         ]}
       />
 
-      <HomeFeed projects={projects} sketches={sketches} />
+      <HomeFeed items={showcase} total={projects.length} />
 
       <StudioBlock
         principalPhoto={siteSettings.principalPhoto}

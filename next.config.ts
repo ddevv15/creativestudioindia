@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The old sketches page is gone.
+  async redirects() {
+    return [{ source: "/sketches", destination: "/services", permanent: true }];
+  },
   turbopack: {
     root: __dirname,
   },

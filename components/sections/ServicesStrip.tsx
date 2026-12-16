@@ -22,7 +22,7 @@ export default function ServicesStrip({ projects }: { projects: Project[] }) {
   const standIn = projects.find((p) => p.featured && p !== built && p !== visualized) ??
     projects.find((p) => p !== built && p !== visualized);
   const images: ({ source: SanityImageObject; alt: string } | null)[] = [
-    built ? { source: built.coverImage, alt: `${built.title}, completed` } : null,
+    built ? { source: built.coverImage, alt: built.title } : null,
     visualized && visual
       ? { source: visual, alt: `${visualized.title}, visualization` }
       : null,

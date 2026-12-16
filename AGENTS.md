@@ -15,7 +15,6 @@ The site includes:
 - Portfolio showcase with filterable project grid and individual project detail pages
 - Studio/About page featuring the firm's history, principal designer, team, and design process
 - Services page covering Architecture, 3D Visualization, and CAD/Documentation
-- Sketches gallery showcasing hand-drawn architectural sketches as a design signature
 - Contact page with inquiry form, Google Maps embed, and WhatsApp integration
 - Sanity v3 CMS for client-managed content (projects, team members, sketches, news, site settings)
 - ISR with on-demand revalidation via Sanity webhooks so the client can publish instantly
@@ -81,8 +80,6 @@ app/
       page.tsx                   — Studio/About page (nav label: "Studio")
     services/
       page.tsx                   — Services page
-    sketches/
-      page.tsx                   — Sketches masonry gallery
     contact/
       page.tsx                   — Contact page
   studio/
@@ -104,16 +101,12 @@ components/
   sections/
     HeroSlider.tsx               — Homepage hero: full-bleed featured project slider (spec 0002)
     Statement.tsx                — Two-column statement: headline left, body (+ facts, links) right
-    HomeFeed.tsx                 — Homepage editorial mosaic + feature rows, capped to a taste of the work
+    HomeFeed.tsx                 — Homepage showcase: text in the centre cell of a 3 x 3 grid, eight projects framing it (hover names the project in the centre)
     StudioBlock.tsx              — Principal photo + bio (homepage)
     ServicesStrip.tsx            — Three services in a row (homepage); copy in constants/services.ts
 
-  ProjectsBrowser.tsx            — /projects: Typology dropdown + masonry (1/2/3 columns, laid out shortest-column-first from cover aspect ratios)
-  FilterDropdown.tsx             — Multi-select checklist dropdown (projects page filters)
-  ProjectGridCard.tsx            — /projects grid cell at the cover's own ratio: greyscale → colour + 1.02 zoom on hover, place + title over a bottom gradient
-  TeamCard.tsx                   — 4:5 greyscale portrait, colour on hover
-  SketchCard.tsx                 — Sketch image with caption
-  SketchesGallery.tsx            — /sketches masonry grid with Lightbox
+  ProjectGridCard.tsx            — /projects tile: 3:2 cover, place + title in ink below it (after spasmdesign.in); 3-column grid, no filters
+  TeamCard.tsx                   — 4:5 greyscale portrait, no hover effect
   ContactForm.tsx                — /contact enquiry form: ruled fields, success / error / not-connected states
   SanityImage.tsx                — next/image fed from Sanity's CDN (client component; caps requests at 2560px)
   ScrollReveal.tsx               — Drives every [data-reveal] element via ScrollTrigger.batch (mounted once in the site layout)
@@ -181,7 +174,7 @@ For any UI task:
 - **Typography**: Cormorant Garamond for display headlines at 40px and above only. DM Sans for all other text (H2, body, labels, captions, UI).
 - **Nav behavior**: Transparent with white text on hero. Transitions to solid #1A1A17 background when scrolled past the hero. Handled by GSAP ScrollTrigger. *(Superseded by spec 0002: transparent only at scroll 0 on image heroes, hides on scroll down, returns solid off-white on scroll up. Since 2026-12-08: links sit inline in the header from md up; only phones get the Menu button.)*
 - **Buttons**: border-radius: 0 on all buttons and form inputs (sharp corners = architectural feel). No pills (the /projects card tags were removed 2026-12-08).
-- **Project card ratio**: aspect-ratio: 3/2 on project cards, except the /projects masonry, where each card keeps its cover's own ratio (3/2 only as fallback).
+- **Project card ratio**: aspect-ratio: 3/2 on project cards, /projects tiles included.
 - **Section labels**: "01 / About" pattern — monospaced number + slash + label, 11px, uppercase, tracked. Always appears above section headlines. *(Superseded on redesigned pages by spec 0002: a plain `.caption-mono` label, no number.)*
 - **Mobile nav**: Hamburger icon (top-right) → full-screen dark (#1A1A17) overlay with large links and generous touch targets (min 44px height). *(Superseded 2026-12-08: a light half-width drawer from the right, opened by a "Menu" text button; 44px targets still required.)*
 - **WhatsApp button**: Fixed, bottom-right, always visible. Links to wa.me with the studio phone number. Because it covers that corner as content scrolls under it, never put interactive controls (buttons, CTAs) at the far bottom-right edge of a section; start them at the halfway column instead.
@@ -209,9 +202,7 @@ GSAP ScrollTrigger owns all scroll-driven animations:
 
 Framer Motion owns:
 - The phone menu drawer slide and scrim (`components/layout/MenuOverlay.tsx`)
-- The /projects grid fade when the Typology filter changes
 - Page route transitions
-- Team card colour reveal on hover
 
 Never apply both GSAP and Framer Motion to the same element.
 

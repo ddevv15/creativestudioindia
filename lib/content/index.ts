@@ -14,7 +14,6 @@ export {
   getProjectBySlug,
   getRelatedProjects,
 } from "./projects";
-export { getAllSketches } from "./sketches";
 export { getAllTeamMembers } from "./team";
 export { getAllNowItems } from "./now";
 export { getSiteSettings } from "./settings";

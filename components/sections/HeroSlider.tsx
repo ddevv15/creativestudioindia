@@ -30,8 +30,8 @@ function offsetOf(index: number, active: number, count: number) {
 
 /**
  * Full-bleed homepage hero (spec 0002). Featured projects slide past on a
- * loop, each photo slowly zooming and drifting while it's shown. Bottom-left: location and title. Bottom-right: PREV, a progress
- * segment per slide, NEXT. Touch drag tracks 1:1 and a flick commits by
+ * loop, each photo slowly zooming and drifting while it's shown. Bottom-left: location and title. Bottom-right: PREV, a dot per
+ * slide, NEXT. Touch drag tracks 1:1 and a flick commits by
  * projected momentum, not by distance alone.
  */
 export default function HeroSlider({ slides }: { slides: FeatureImage[] }) {
@@ -161,13 +161,8 @@ export default function HeroSlider({ slides }: { slides: FeatureImage[] }) {
           halfway column instead of running into the corner. */}
       <div className="absolute inset-x-gutter bottom-[92px] flex flex-col gap-24 md:bottom-32 md:grid md:grid-cols-12 md:items-end md:gap-x-[10px]">
         <div className="md:col-span-6">
-          {/* The studio, said once in the first screen; it stays put while the
-              slides change. No years or counts until the client confirms them. */}
-          <p className="max-w-[44ch] border-b border-offwhite/40 pb-16 font-mono text-[12px] leading-[1.5] text-offwhite">
-            Architecture and planning · Ahmedabad · principal designer Jignesh Patel
-          </p>
           {/* Keyed so each new caption fades in rather than swapping hard. */}
-          <div key={active} aria-live={paused ? "polite" : "off"} className="mt-16 duration-500 animate-in fade-in">
+          <div key={active} aria-live={paused ? "polite" : "off"} className="duration-500 animate-in fade-in">
             {current.location && (
               <p className="font-mono text-[12px] leading-[1.3] text-offwhite/85">{current.location}</p>
             )}
@@ -191,32 +186,27 @@ export default function HeroSlider({ slides }: { slides: FeatureImage[] }) {
               Prev
             </button>
 
+            {/* A dot per slide; the filled one is showing. */}
             <div className="flex items-center">
               {slides.map((slide, index) => (
                 <button
-                  key={`${slide.title}-progress-${index}`}
+                  key={`${slide.title}-dot-${index}`}
                   type="button"
                   aria-label={`Show ${slide.title}`}
                   aria-current={index === active ? "true" : undefined}
                   onClick={() => setActive(index)}
-                  className="px-[4px] py-[21px]"
+                  className="flex size-[28px] items-center justify-center"
                 >
-                  <span className="relative block h-[2px] w-[36px] overflow-hidden bg-offwhite/35 md:w-[44px]">
-                    {index < active && <span className="absolute inset-0 bg-offwhite" />}
-                    {index === active && (
-                      <span
-                        key={active}
-                        className={cn(
-                          "absolute inset-0 origin-left bg-offwhite",
-                          !reduce && "animate-slide-progress motion-reduce:animate-none",
-                          (paused || dragging) && "[animation-play-state:paused]"
-                        )}
-                      />
+                  <span
+                    className={cn(
+                      "block size-[8px] rounded-full border border-offwhite transition-colors duration-300",
+                      index === active ? "bg-offwhite" : "bg-transparent"
                     )}
-                  </span>
+                  />
                 </button>
               ))}
             </div>
+
 
             <button
               type="button"

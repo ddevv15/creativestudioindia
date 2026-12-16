@@ -7,7 +7,7 @@ import JsonLd from "@/components/JsonLd";
 import ProjectCarousel from "@/components/ProjectCarousel";
 import ImageScrim from "@/components/ImageScrim";
 import SanityImage from "@/components/SanityImage";
-import { CATEGORY_LABELS, STATUS_LABELS } from "@/constants/categories";
+import { CATEGORY_LABELS } from "@/constants/categories";
 import {
   getAllProjects,
   getAllProjectSlugs,
@@ -166,10 +166,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
   const details = [
     { label: "Type", value: CATEGORY_LABELS[project.category] },
-    { label: "Status", value: project.status ? STATUS_LABELS[project.status] : undefined },
     { label: "Area", value: project.area },
     { label: "Location", value: project.location },
     { label: "Year", value: project.year?.toString() },
+    { label: "Team", value: project.team?.filter(Boolean).join(", ") },
   ].filter((row): row is { label: string; value: string } => Boolean(row.value));
 
   const imageSchema = galleryImageSchema(

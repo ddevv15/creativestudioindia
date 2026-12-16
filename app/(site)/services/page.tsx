@@ -23,15 +23,15 @@ type Pair = {
   wide: GalleryImage;
   title: string;
   slug: string;
-  /** Says what the images are: a built photo, or a visualization of an unbuilt project. */
-  label: string;
+  /** Set when the images are renders of an unbuilt project. */
+  label?: string;
 };
 
 /**
  * The project's widest gallery image fills the 16:7 frame, so a tall subject
  * (a tower) is never sliced; the cover takes the 4:5 frame.
  */
-function pairFrom(project: Project | undefined, label: string): Pair | null {
+function pairFrom(project: Project | undefined, label?: string): Pair | null {
   if (!project) return null;
   const wide = widestGalleryImage(project);
   if (!wide) return null;
@@ -62,12 +62,12 @@ export default async function ServicesPage() {
   const standIn =
     projects.find((p) => p.featured && !used.includes(p) && (p.gallery?.length ?? 0) >= 2) ??
     projects.find((p) => !used.includes(p) && (p.gallery?.length ?? 0) >= 2);
-  const standInLabel = standIn?.status === "under-construction" ? "visualization, under construction" : "completed";
+  const standInLabel = standIn?.status === "under-construction" ? "visualization" : undefined;
 
   const pairs = [
-    pairFrom(built, "completed"),
+    pairFrom(built),
     // An unbuilt project's images are renders, so the caption says so.
-    pairFrom(visualized, "visualization, under construction"),
+    pairFrom(visualized, "visualization"),
     pairFrom(standIn, standInLabel),
   ];
 
@@ -133,7 +133,7 @@ export default async function ServicesPage() {
                     <Link href={`/projects/${pair.slug}`} className={cn(FRAME, "block aspect-[4/5] md:aspect-[16/7]")}>
                       <SanityImage
                         source={pair.wide}
-                        alt={`${pair.title}${pair.wide.caption ? `, ${pair.wide.caption}` : ""}, ${pair.label}. View the project.`}
+                        alt={`${pair.title}${pair.wide.caption ? `, ${pair.wide.caption}` : ""}${pair.label ? `, ${pair.label}` : ""}. View the project.`}
                         fill
                         sizes="(min-width: 768px) 66vw, 58vw"
                         className={IMAGE}
@@ -141,7 +141,8 @@ export default async function ServicesPage() {
                     </Link>
                     <figcaption className="caption-mono mt-8">
                       <span className="uppercase">{pair.title}</span>
-                      {pair.wide.caption && `, ${pair.wide.caption.toLowerCase()}`}, {pair.label}
+                      {pair.wide.caption && `, ${pair.wide.caption.toLowerCase()}`}
+                      {pair.label && `, ${pair.label}`}
                     </figcaption>
                   </figure>
                 </>

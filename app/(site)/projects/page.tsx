@@ -1,10 +1,9 @@
-import ProjectsBrowser from "@/components/ProjectsBrowser";
+import ProjectGridCard from "@/components/ProjectGridCard";
 import ImageScrim from "@/components/ImageScrim";
 import SanityImage from "@/components/SanityImage";
 import { bannerProject } from "@/lib/banner";
 import { getAllProjects } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo";
-import type { ProjectGridItem } from "@/types/sanity";
 import { wideImage } from "@/lib/serviceProjects";
 
 export const metadata = pageMetadata({
@@ -15,25 +14,11 @@ export const metadata = pageMetadata({
 
 /**
  * /projects after zha.com/projects: a banner with the page title set large,
- * then the filterable grid (ProjectsBrowser). Palette stays the studio's light
+ * then a grid of project tiles (ProjectGridCard). Palette stays the studio's light
  * one; only the structure and interactions follow the reference.
  */
 export default async function ProjectsPage() {
   const projects = await getAllProjects();
-
-  // Only what a grid card needs goes to the browser. Galleries and Portable
-  // Text stay on the server.
-  const items: ProjectGridItem[] = projects.map((project) => ({
-    _id: project._id,
-    title: project.title,
-    slug: project.slug,
-    category: project.category,
-    status: project.status,
-    coverImage: project.coverImage,
-    headline: project.headline,
-    location: project.location,
-    year: project.year,
-  }));
 
   const banner = bannerProject("projects", projects);
 
@@ -57,7 +42,17 @@ export default async function ProjectsPage() {
         </h1>
       </section>
 
-      <ProjectsBrowser projects={items} />
+      {/* Uniform 3:2 tiles after spasmdesign.in: three columns from lg, two
+          from md, one on phones. No filters: every project, in studio order. */}
+      <section aria-label="Projects" className="px-gutter pb-96 pt-48 lg:pt-64">
+        <ul className="grid grid-cols-1 gap-x-24 gap-y-48 md:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project) => (
+            <li key={project._id}>
+              <ProjectGridCard project={project} />
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

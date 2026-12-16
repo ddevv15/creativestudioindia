@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -28,7 +29,7 @@ function isCurrent(pathname: string, href: string) {
  * hides while scrolling down, and comes back solid on the way up. GSAP
  * ScrollTrigger owns the scroll reading, per AGENTS.md.
  */
-export default function Nav() {
+export default function Nav({ hasLogo }: { hasLogo: boolean }) {
   const pathname = usePathname();
   const overlayRoute = hasOverlayHero(pathname);
 
@@ -98,9 +99,24 @@ export default function Nav() {
           <Link
             href="/"
             onClick={close}
+            aria-label={hasLogo ? "Creative Studio India, home" : undefined}
             className="hit-area whitespace-nowrap text-[18px] font-medium uppercase leading-none tracking-[0.02em] md:text-[24px]"
           >
-            Creative Studio India
+            {hasLogo ? (
+              // Over a photograph the logo is knocked out to white to match the
+              // header's white text.
+              <Image
+                src="/logo.svg"
+                alt=""
+                width={240}
+                height={48}
+                unoptimized
+                priority
+                className={cn("h-[28px] w-auto md:h-[36px]", transparent && "brightness-0 invert")}
+              />
+            ) : (
+              "Creative Studio India"
+            )}
           </Link>
 
           <nav aria-label="Main" className="hidden items-center gap-[56px] lg:flex">

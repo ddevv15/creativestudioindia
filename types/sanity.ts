@@ -86,6 +86,8 @@ export type Project = ProjectCardData & {
   /** Google Maps link for the site. Stored, not yet rendered anywhere. */
   mapUrl?: string;
   area?: string;
+  /** Names credited on the project, in display order. */
+  team?: string[];
   status?: ProjectStatus;
   featured?: boolean;
   order?: number;
@@ -96,11 +98,8 @@ export type Project = ProjectCardData & {
   };
 };
 
-/** The slim projection the /projects grid sends to the browser. */
-export type ProjectGridItem = Pick<
-  Project,
-  "_id" | "title" | "slug" | "category" | "status" | "coverImage" | "headline" | "location" | "year"
->;
+/** What a /projects tile needs. */
+export type ProjectGridItem = Pick<Project, "title" | "slug" | "coverImage" | "location">;
 
 export type Sketch = {
   _id: string;
@@ -147,6 +146,8 @@ export type SiteSettings = {
   heroMedia?: HeroImage;
   /** Extra hero images; one of these or heroMedia is shown per visit. */
   heroImages?: HeroImage[];
+  /** Homepage vision statement; the section hides while it's empty. */
+  vision?: string;
   principalBio: PortableTextBlock[];
   principalPhoto: SanityImage;
   phone: string;

@@ -40,6 +40,13 @@ export const siteSettings = defineType({
       validation: (rule) => rule.unique(),
     }),
     defineField({
+      name: "vision",
+      title: "Vision",
+      type: "text",
+      rows: 4,
+      description: "The studio's vision, shown on the homepage directly below the hero. Leave empty to hide the section.",
+    }),
+    defineField({
       name: "principalBio",
       title: "Principal Bio",
       type: "array",
